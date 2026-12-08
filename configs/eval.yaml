@@ -1,0 +1,110 @@
+# Phase 7 fixed anime/donghua evaluation prompt suite
+seed: 42
+eval_dir: "outputs/eval"
+human_review_csv: "outputs/reports/human_review.csv"
+
+sampling:
+  steps: 20
+  cfg_scale: 5.0
+  solver: "euler"
+  frames: 9
+  height: 64
+  width: 64
+  fps: 8
+
+thresholds:
+  flicker_delta_threshold: 25.0
+  held_pose_mad_threshold: 1.5
+  motion_burst_threshold: 8.0
+  memorization_mse_threshold: 0.05
+  clip_alignment_enabled: false
+
+prompts:
+  - id: "face_01"
+    category: "close_up_face"
+    seed: 101
+    en: "Close-up of a young woman's face with long black hair and expressive amber eyes, soft moonlight, clean anime line art."
+    zh: "黑长发少女面部特写，琥珀色眼睛表情生动，柔和月光，清晰的动漫线条。"
+  - id: "face_02"
+    category: "close_up_face"
+    seed: 102
+    en: "Close-up of a determined young swordsman with silver hair, slight wind blowing bangs, dramatic rim lighting, donghua style."
+    zh: "银发少年剑士面部特写，微风吹动刘海，戏剧性轮廓光，国漫风格。"
+
+  - id: "walk_01"
+    category: "walking"
+    seed: 201
+    en: "A girl in a flowing blue hanfu walking slowly along a stone bridge over a misty river, side view, anime style."
+    zh: "身穿飘逸蓝色汉服的少女沿雾气缭绕的石桥缓步前行，侧面视角，动漫风格。"
+  - id: "walk_02"
+    category: "walking"
+    seed: 202
+    en: "A traveler in a dark cloak walking through a quiet bamboo forest at dawn, gentle dappled sunlight."
+    zh: "身穿深色斗篷的旅人在黎明静谧竹林中行走，斑驳晨光洒下。"
+
+  - id: "sword_01"
+    category: "sword_fight"
+    seed: 301
+    en: "Two martial artists clashing swords mid-air with bright sparks and fast motion smears, dynamic donghua action shot."
+    zh: "两名武者在半空挥剑交锋，迸发耀眼火花与高速残影，国漫动作镜头。"
+  - id: "sword_02"
+    category: "sword_fight"
+    seed: 302
+    en: "A warrior swinging a glowing jade sword in a sweeping arc, crisp ink-wash slash trail, night courtyard."
+    zh: "武者挥舞泛着翠光的玉剑横扫出弧线，水墨质感剑气轨迹，夜间庭院。"
+
+  - id: "wind_01"
+    category: "wind_and_hair_motion"
+    seed: 401
+    en: "A maiden standing on a cliff edge as strong wind blows her long black hair and silk ribbons, golden sunset."
+    zh: "少女站在悬崖边，强风吹拂长发与丝带飘扬，金色夕阳。"
+  - id: "wind_02"
+    category: "wind_and_hair_motion"
+    seed: 402
+    en: "Cherry blossom petals and loose hair strands drifting across a serene courtyard in a spring breeze, flat cel shading."
+    zh: "春风中樱花花瓣与散落发丝在宁静庭院中飘舞，平涂赛璐璐画风。"
+
+  - id: "pan_01"
+    category: "camera_pan"
+    seed: 501
+    en: "Slow horizontal camera pan across an ancient Chinese mountain pavilion surrounded by drifting white clouds."
+    zh: "镜头缓慢横摇，展现被流动白云环绕的中国古典山巅亭台。"
+  - id: "pan_02"
+    category: "camera_pan"
+    seed: 502
+    en: "Smooth camera pan along a lantern-lit night market street with glowing paper lanterns, anime background art."
+    zh: "镜头沿灯笼点亮的夜市街道平稳横移，纸灯笼微光闪烁，动漫背景美术。"
+
+  - id: "night_01"
+    category: "night_scene"
+    seed: 601
+    en: "Quiet rooftop under a full silver moon and starry sky, deep indigo shadows, lone figure sitting calmly."
+    zh: "皎洁圆月与星空下的宁静屋顶，深靛蓝色阴影，孤身人影静坐。"
+  - id: "night_02"
+    category: "night_scene"
+    seed: 602
+    en: "Dark misty pine forest at midnight illuminated by floating blue fireflies, atmospheric donghua lighting."
+    zh: "午夜幽暗雾气松林，漂浮着点点幽蓝萤火虫，国漫氛围光影。"
+
+  - id: "qi_01"
+    category: "magic_qi_energy"
+    seed: 701
+    en: "A cultivator gathering swirling golden qi energy around both palms, glowing runes and rising dust particles."
+    zh: "修仙者双掌凝聚旋转金色灵气，发光符文与扬起的尘埃粒子。"
+  - id: "qi_02"
+    category: "magic_qi_energy"
+    seed: 702
+    en: "Burst of cyan spiritual energy radiating outward in shockwave rings, high-contrast anime effects animation."
+    zh: "青色灵力爆发并向外扩散出冲击波环，高对比度动漫特效作画。"
+
+  - id: "duo_01"
+    category: "two_character_interaction"
+    seed: 801
+    en: "Two friends in traditional robes talking face to face under a stone archway, warm afternoon light, subtle expressions."
+    zh: "两名身着传统长袍的友人在石拱门下面对面交谈，温暖午后光影，细微神态变化。"
+  - id: "duo_02"
+    category: "two_character_interaction"
+    seed: 802
+    en: "A mentor handing a scroll to a kneeling apprentice inside a wooden dojo, calm static framing."
+    zh: "师父在木质道场内将一卷书轴递给跪坐的弟子，平稳静止构图。"
+

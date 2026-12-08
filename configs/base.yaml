@@ -39,11 +39,13 @@ text_encoder:
 
 model:
   size: "base"
-  hidden_size: 768
-  depth: 16
-  num_heads: 12
+  hidden_size: 640
+  depth: 12
+  num_heads: 10
   mlp_ratio: 4.0
   patch_size: [1, 2, 2]
+  text_dim: 512
+  use_pooled_text: true
   attention_mode: "factorized"
   pos_embed: "rope_3d"
 

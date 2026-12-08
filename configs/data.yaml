@@ -5,7 +5,8 @@ paths:
   raw_videos_dir: "data/raw"
   clips_dir: "data/clips"
   metadata_path: "data/metadata/metadata.jsonl"
-  latents_dir: "data/latents"
+  latents_dir: "data/cache/latents"
+  cache_index_path: "data/cache/index.json"
   reports_dir: "outputs/reports"
 
 video:
@@ -91,10 +92,27 @@ sources:
     subtitle_region: null
 
 captioning:
-  backend: "api"
+  backend: "dummy"            # "dummy", "gemini", "claude", or "openai"
   model: "gemini-2.0-flash"
+  base_url: null              # Optional base URL for OpenAICompatibleCaptioner
   api_key_env: "YUNMO_CAPTION_API_KEY"
-  languages: ["en", "zh"]
-  include_tags: true
+  prompt_config: "configs/caption_prompt.yaml"
+  num_frames: 4
+  max_image_size: 512
+  concurrency: 2
   max_retries: 5
   retry_backoff_sec: 2.0
+  max_caption_en_chars: 600
+  max_caption_zh_chars: 400
+  max_tags: 25
+  captions_path: "data/metadata/captions.jsonl"
+  cache_dir: "data/cache/captions"
+  estimated_tokens_per_request: 1200
+  estimated_cost_per_1k_tokens_usd: 0.00015
+
+vae_check:
+  num_clips: 3
+  min_psnr: 24.0
+  min_ssim: 0.80
+  min_edge_retention: 0.65
+  max_lab_shift: 8.0

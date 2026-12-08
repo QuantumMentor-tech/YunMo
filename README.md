@@ -4,36 +4,63 @@
 
 A text-to-video generation model for **anime / donghua (Chinese anime)** style, written from scratch in PyTorch.
 
-## Pipeline
-`raw video -> scene split + filtering -> captions -> cached VAE latents + text embeddings -> YunMo DiT (flow matching) -> Euler sampler -> Gradio demo`
+## Features
+- **Anime-Aware Data Pipeline:** PySceneDetect shot splitting with manual OP/ED/recap exclusion, second-pass internal cut verification, duplicate-frame ratio, auto-letterbox cropping, persistent-edge subtitle & corner-watermark scoring, and pHash deduplication.
+- **Bilingual + Tag Captioning:** Pluggable VLM API backends (`gemini`, `claude`, `openai`, `dummy`) producing English, Simplified Chinese, and booru-style tags with JSON repair and caching.
+- **Latent & Embedding Caching:** Frozen `AutoencoderKLCogVideoX` (`THUDM/CogVideoX-2b`) with tiling/slicing and `google/mt5-small` text embeddings cached in `fp16`, plus automated anime line-art & color-shift verification.
+- **YunMo DiT:** 3D patch embedding, 3D RoPE, `adaLN-Zero`, factorized spatio-temporal attention, QK-RMSNorm (`F.scaled_dot_product_attention`), cross-attention, and `tiny` (14.18M) / `small` (69.80M) / `base` (130.21M) configs.
+- **Flow Matching & Sampling:** Rectified flow training with logit-normal timesteps, EMA, atomic resume, Euler/Heun ODE solvers with CFG, evaluation suite, and Gradio demo UI.
 
-## Quick Start (Windows PowerShell, CPU)
+## Setup (Windows PowerShell)
 ```powershell
+# 1. Install ffmpeg (required for smoke test and external video tooling)
+winget install Gyan.FFmpeg
+
+# 2. Create Python 3.11 virtual environment and install CPU dependencies
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements-cpu.txt
-pip install -e .
-.\run.bat smoke
-.\run.bat test
+pip install -e . --no-deps
+
+# 3. Verify environment and run quality gate
+.\scripts\check.ps1
 ```
 
-## Phase 1: Data Pipeline
-Place raw episodes under `data/raw/<source_id>/` and configure per-source `style_tag`, `license_note`, `exclude_ranges` (manual OP/ED/recap timestamps in seconds), `crop_override`, and `subtitle_region` in `configs/data.yaml`.
-
-To test end-to-end without copyrighted videos using synthetic anime-like clips:
+## Quick Start
 ```powershell
+# Generate synthetic anime test clips, run Phase 1 pipeline, and inspect report
 .\run.bat synth
 .\run.bat data
 .\run.bat report
+
+# Run the tiny-model CPU overfit verification (trains checkpoints\tiny\)
+.\run.bat overfit
+
+# Launch the local Gradio demo UI (http://127.0.0.1:7860)
+.\.venv\Scripts\python.exe -m yunmo.app.demo --config configs\tiny.yaml
 ```
-Outputs:
-- Kept H.264 clips: `data/clips/`
-- Metadata records (kept + rejected with `reject_reason`): `data/metadata/metadata.jsonl`
-- Quality report & charts: `outputs/reports/phase1_report.md` and `outputs/reports/phase1_distributions.png`
 
-## Requirements
-- Python 3.11
-- `ffmpeg` (`winget install Gyan.FFmpeg`)
+## Folder Map
+```text
+yunmo-video/
+  configs/        YAML configs (tiny, small, base, data, caption_prompt, eval)
+  yunmo/
+    app/          Gradio local demo UI (demo.py)
+    data/         Scene split, filtering, dedup, captioning, caching, dataset
+    eval/         Anime temporal/line/color/memorization metrics
+    models/       Video VAE, text encoder, YunMoDiT, flow matching, EMA, profiler
+    sample/       Euler/Heun CFG sampler and CLI generator
+    train/        Resumable training loop and periodic eval callback
+    utils/        Config loader, logging, deterministic seeding
+  scripts/        Smoke test, synthetic data, reports, overfit, benchmark, check.ps1
+  tests/          Pytest unit & integration suite
+  docs/           Architecture, data guide, GTX 1660 checklist, troubleshooting
+```
 
-## Licensing & Dataset Privacy
-Code is licensed under the MIT License (see `LICENSE`). Anime/donghua source clips are copyrighted: keep raw and processed datasets private, record sources in metadata, and do not redistribute data or publish weights trained on copyrighted material without proper rights.
+## Documentation
+- [Architecture](docs/ARCHITECTURE.md)
+- [Data Pipeline & Licensing](docs/DATA.md)
+- [Model & VAE Decisions](docs/DECISIONS.md)
+- [Training on GTX 1660 (6 GB)](docs/TRAINING_ON_1660.md)
+- [Windows Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Changelog](CHANGELOG.md)

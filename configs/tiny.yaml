@@ -19,7 +19,7 @@ data:
   height: 64
   width: 64
   fps: 8
-  batch_size: 1
+  batch_size: 2
   grad_accum_steps: 1
   max_clips: 10          # Tiny debug dataset (3-10 clips)
 
@@ -39,24 +39,35 @@ text_encoder:
 
 model:
   size: "tiny"
-  hidden_size: 384
+  hidden_size: 256
   depth: 8
-  num_heads: 6
+  num_heads: 4
   mlp_ratio: 4.0
   patch_size: [1, 2, 2]  # [t, h, w] over latent
+  text_dim: 512
+  use_pooled_text: true
   attention_mode: "factorized"  # "factorized" or "full"
   pos_embed: "rope_3d"          # "rope_3d" or "learned"
 
 training:
-  steps: 500
-  lr: 1.0e-4
-  weight_decay: 0.01
-  ema_decay: 0.999
-  logit_normal_mean: 0.0
-  logit_normal_std: 1.0
-  log_every: 10
-  save_every: 100
-  eval_every: 100
+  steps: 500                   # Total optimizer steps
+  lr: 3.0e-4                   # AdamW learning rate
+  weight_decay: 0.0            # AdamW weight decay (0.0 for fast overfit; 0.01 for general runs)
+  betas: [0.9, 0.999]          # AdamW beta coefficients
+  warmup_steps: 20             # Linear LR warmup steps
+  lr_schedule: "cosine"        # "constant" or "cosine" after warmup
+  max_grad_norm: 1.0           # Global gradient norm clipping
+  ema_decay: 0.95              # Lower EMA decay for short tiny/overfit runs
+  logit_normal_mean: 0.0       # Logit-normal timestep mean
+  logit_normal_std: 1.0        # Logit-normal timestep std
+  flow_shift: 1.0              # Resolution-dependent timestep shift (1.0 = no shift)
+  max_consecutive_nan: 5       # Halt training after N consecutive NaN/Inf steps
+  keep_last_k: 3               # Keep only the last K checkpoints on disk
+  log_every: 10                # Console & TensorBoard logging interval
+  save_every: 100              # Checkpoint save interval
+  eval_every: 100              # Evaluation interval
+  overfit_max_latent_mse: 0.08 # Overfit test pass threshold on reconstructed latent MSE
+  overfit_min_loss_drop: 10.0  # Overfit test requires initial_loss / final_loss >= 10x
 
 sampling:
   sampler: "euler"       # "euler" or "heun"
