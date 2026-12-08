@@ -1,0 +1,65 @@
+# YunMo Tiny Config — CPU debugging & overfit tests (~10-30M params)
+experiment:
+  name: "yunmo-tiny"
+  seed: 42
+  output_dir: "outputs/tiny"
+  log_dir: "logs/tiny"
+  checkpoint_dir: "checkpoints/tiny"
+
+hardware:
+  device: "cpu"          # "cpu" for Phases 0-8; "cuda" for Phase 9+
+  precision: "fp32"      # "fp32" on CPU; "fp16" or "fp32" on GTX 1660
+  max_ram_gb: 12.0
+  num_workers: 0         # Windows-safe default (0-2)
+  gradient_checkpointing: false
+
+data:
+  data_config: "configs/data.yaml"
+  num_frames: 8
+  height: 64
+  width: 64
+  fps: 8
+  batch_size: 1
+  grad_accum_steps: 1
+  max_clips: 10          # Tiny debug dataset (3-10 clips)
+
+vae:
+  pretrained_model: "THUDM/CogVideoX-2b"
+  subfolder: "vae"
+  tiling: true
+  slicing: true
+  latent_channels: 16
+  temporal_compression: 4
+  spatial_compression: 8
+
+text_encoder:
+  pretrained_model: "google/mt5-small"
+  max_length: 77
+  caption_dropout: 0.1
+
+model:
+  size: "tiny"
+  hidden_size: 384
+  depth: 8
+  num_heads: 6
+  mlp_ratio: 4.0
+  patch_size: [1, 2, 2]  # [t, h, w] over latent
+  attention_mode: "factorized"  # "factorized" or "full"
+  pos_embed: "rope_3d"          # "rope_3d" or "learned"
+
+training:
+  steps: 500
+  lr: 1.0e-4
+  weight_decay: 0.01
+  ema_decay: 0.999
+  logit_normal_mean: 0.0
+  logit_normal_std: 1.0
+  log_every: 10
+  save_every: 100
+  eval_every: 100
+
+sampling:
+  sampler: "euler"       # "euler" or "heun"
+  steps: 20
+  cfg_scale: 5.0
+

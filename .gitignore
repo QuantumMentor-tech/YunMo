@@ -1,0 +1,31 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Data, latents, checkpoints, outputs (keep dataset private!)
+data/
+outputs/
+checkpoints/
+logs/
+*.mp4
+*.mkv
+*.avi
+*.gif
+*.pt
+*.pth
+*.safetensors
+
+# Secrets & environment
+.env
+*.key
+
+# IDE
+.vscode/
+.idea/
+
