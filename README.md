@@ -26,19 +26,72 @@ pip install -e . --no-deps
 .\scripts\check.ps1
 ```
 
-## Quick Start
+## Quick Start & How to Run
+
+### 1. Activate the Virtual Environment
 ```powershell
-# Generate synthetic anime test clips, run Phase 1 pipeline, and inspect report
+.\.venv\Scripts\Activate.ps1
+```
+
+### 2. Run Tests & Quality Gate
+```powershell
+# Run full pytest suite (51 tests)
+.\run.bat test
+
+# Or run the full quality gate (lint + pytest + smoke test)
+powershell -ExecutionPolicy Bypass -File .\scripts\check.ps1
+```
+
+### 3. Data Pipeline & Captioning (Phases 1–2)
+```powershell
+# Generate 5 synthetic anime test clips, split/filter/dedup, and build report
 .\run.bat synth
 .\run.bat data
 .\run.bat report
 
-# Run the tiny-model CPU overfit verification (trains checkpoints\tiny\)
+# Caption kept clips (uses DummyCaptioner offline by default)
+.\run.bat caption
+.\run.bat review-captions
+```
+*(For real anime/donghua videos, place them in `data\raw\<source_id>\`, register them in `configs\data.yaml`, and set `$env:YUNMO_CAPTION_API_KEY` before running `python -m yunmo.data.caption --config configs\data.yaml --confirm`.)*
+
+### 4. Latent Caching & VAE Line-Art Check (Phase 3)
+*(Downloads `THUDM/CogVideoX-2b` VAE and `google/mt5-small` from Hugging Face on first run.)*
+```powershell
+.\run.bat cache
+.\run.bat vae-check
+```
+
+### 5. Training & Overfit Verification (Phase 5)
+```powershell
+# Run the 500-step CPU overfit test (saves checkpoints\tiny\ckpt_step_0000500.pt)
 .\run.bat overfit
 
-# Launch the local Gradio demo UI (http://127.0.0.1:7860)
-.\.venv\Scripts\python.exe -m yunmo.app.demo --config configs\tiny.yaml
+# Or train on your cached dataset (data\cache\index.json)
+python -m yunmo.train.train --config configs\tiny.yaml
+
+# Resume an interrupted training run
+python -m yunmo.train.train --config configs\tiny.yaml --resume latest
 ```
+
+### 6. Generate Videos (CLI & Gradio Web UI)
+**CLI:**
+```powershell
+python -m yunmo.sample.generate --config configs\tiny.yaml --prompt "1girl, long black hair, hanfu, moonlight" --frames 9 --height 64 --width 64 --steps 20 --gif
+```
+Outputs (`.mp4`, optional `.gif`, and `.json` sidecar) are saved to `outputs\tiny\samples\`.
+
+**Gradio Web UI (localhost only):**
+```powershell
+python -m yunmo.app.demo --config configs\tiny.yaml
+```
+Then open `http://127.0.0.1:7860` in your browser.
+
+### 7. Evaluation Report (Phase 7)
+```powershell
+python scripts\eval_report.py --config configs\tiny.yaml --eval-config configs\eval.yaml --html
+```
+Saves `outputs\reports\eval_report.md` (and `.html`) plus `outputs\reports\human_review.csv`.
 
 ## Folder Map
 ```text
